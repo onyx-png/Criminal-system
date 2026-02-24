@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Crime Progression System – FiveM Resource</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+
+/* ─── RESET & ROOT ──────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+–void:      #080808;
+–deep:      #0f0f0f;
+–surface:   #161616;
+–border:    #242424;
+–gold:      #c8971a;
+–gold-dim:  #7a5c10;
+–gold-glow: rgba(200, 151, 26, 0.15);
+–red:       #c02828;
+–red-dim:   rgba(192, 40, 40, 0.12);
+–white:     #f0ede6;
+–muted:     #6a6560;
+–mono:      ‘DM Mono’, monospace;
+–display:   ‘Bebas Neue’, sans-serif;
+–serif:     ‘Playfair Display’, serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+background: var(–void);
+color: var(–white);
+font-family: var(–mono);
+line-height: 1.6;
+overflow-x: hidden;
+}
+
+/* ─── GRAIN OVERLAY ────────────────────────────────────────── */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’ opacity=‘0.035’/%3E%3C/svg%3E”);
+pointer-events: none;
+z-index: 1000;
+opacity: 0.6;
+}
+
+/* ─── HERO ──────────────────────────────────────────────────── */
+.hero {
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 60px 24px;
+position: relative;
+overflow: hidden;
+}
+
+.hero::before {
+content: ‘’;
+position: absolute;
+inset: 0;
+background:
+radial-gradient(ellipse 60% 50% at 50% 60%, rgba(200, 151, 26, 0.06) 0%, transparent 70%),
+radial-gradient(ellipse 40% 30% at 20% 80%, rgba(192, 40, 40, 0.05) 0%, transparent 60%);
+}
+
+.hero-eyebrow {
+font-size: 11px;
+letter-spacing: 6px;
+color: var(–gold);
+text-transform: uppercase;
+margin-bottom: 20px;
+opacity: 0;
+animation: fadeUp 0.8s 0.2s ease forwards;
+}
+
+.hero-title {
+font-family: var(–display);
+font-size: clamp(64px, 12vw, 140px);
+line-height: 0.9;
+letter-spacing: 4px;
+color: var(–white);
+opacity: 0;
+animation: fadeUp 0.8s 0.4s ease forwards;
+}
+
+.hero-title span {
+color: var(–gold);
+display: block;
+}
+
+.hero-subtitle {
+font-family: var(–serif);
+font-style: italic;
+font-size: clamp(15px, 2.5vw, 22px);
+color: var(–muted);
+margin-top: 20px;
+max-width: 560px;
+opacity: 0;
+animation: fadeUp 0.8s 0.6s ease forwards;
+}
+
+.hero-tags {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+justify-content: center;
+margin-top: 28px;
+opacity: 0;
+animation: fadeUp 0.8s 0.8s ease forwards;
+}
+
+.tag {
+font-size: 10px;
+letter-spacing: 3px;
+padding: 5px 12px;
+border: 1px solid var(–border);
+color: var(–muted);
+text-transform: uppercase;
+}
+
+.tag.highlight {
+border-color: var(–gold-dim);
+color: var(–gold);
+background: var(–gold-glow);
+}
+
+.hero-price-row {
+margin-top: 48px;
+display: flex;
+align-items: center;
+gap: 24px;
+opacity: 0;
+animation: fadeUp 0.8s 1.0s ease forwards;
+}
+
+.price-tag {
+font-family: var(–display);
+font-size: 64px;
+color: var(–gold);
+letter-spacing: 2px;
+line-height: 1;
+}
+
+.price-note {
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 2px;
+text-align: left;
+line-height: 1.8;
+}
+
+.cta-btn {
+display: inline-block;
+margin-top: 32px;
+padding: 14px 40px;
+background: var(–gold);
+color: var(–void);
+font-family: var(–display);
+font-size: 22px;
+letter-spacing: 4px;
+text-decoration: none;
+border: none;
+cursor: pointer;
+transition: all 0.2s;
+opacity: 0;
+animation: fadeUp 0.8s 1.2s ease forwards;
+}
+
+.cta-btn:hover {
+background: #e0aa20;
+transform: translateY(-2px);
+box-shadow: 0 8px 30px rgba(200, 151, 26, 0.3);
+}
+
+.scroll-hint {
+position: absolute;
+bottom: 32px;
+left: 50%;
+transform: translateX(-50%);
+font-size: 10px;
+letter-spacing: 4px;
+color: var(–muted);
+animation: pulse 2s ease-in-out infinite;
+}
+
+/* ─── SECTION WRAPPER ───────────────────────────────────────── */
+section {
+max-width: 960px;
+margin: 0 auto;
+padding: 80px 32px;
+}
+
+.section-label {
+font-size: 10px;
+letter-spacing: 6px;
+color: var(–gold);
+text-transform: uppercase;
+margin-bottom: 12px;
+}
+
+.section-title {
+font-family: var(–display);
+font-size: clamp(36px, 6vw, 64px);
+letter-spacing: 3px;
+line-height: 1;
+margin-bottom: 32px;
+}
+
+.divider {
+height: 1px;
+background: linear-gradient(to right, transparent, var(–border) 30%, var(–border) 70%, transparent);
+margin: 0;
+}
+
+/* ─── FEATURE GRID ──────────────────────────────────────────── */
+.feature-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+gap: 1px;
+background: var(–border);
+border: 1px solid var(–border);
+margin-top: 40px;
+}
+
+.feature-card {
+background: var(–deep);
+padding: 28px 24px;
+transition: background 0.2s;
+position: relative;
+overflow: hidden;
+}
+
+.feature-card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 2px;
+background: linear-gradient(to right, transparent, var(–gold-dim), transparent);
+opacity: 0;
+transition: opacity 0.3s;
+}
+
+.feature-card:hover { background: var(–surface); }
+.feature-card:hover::before { opacity: 1; }
+
+.feature-icon {
+font-size: 28px;
+margin-bottom: 14px;
+display: block;
+}
+
+.feature-name {
+font-family: var(–display);
+font-size: 22px;
+letter-spacing: 2px;
+color: var(–white);
+margin-bottom: 8px;
+}
+
+.feature-desc {
+font-size: 12px;
+color: var(–muted);
+line-height: 1.7;
+}
+
+/* ─── CRIME TIERS ───────────────────────────────────────────── */
+.tier-list {
+margin-top: 40px;
+display: flex;
+flex-direction: column;
+gap: 0;
+border: 1px solid var(–border);
+}
+
+.tier-row {
+display: grid;
+grid-template-columns: 60px 1fr auto auto;
+align-items: center;
+gap: 20px;
+padding: 18px 24px;
+border-bottom: 1px solid var(–border);
+transition: background 0.15s;
+}
+
+.tier-row:last-child { border-bottom: none; }
+.tier-row:hover { background: var(–surface); }
+
+.tier-num {
+font-family: var(–display);
+font-size: 36px;
+line-height: 1;
+}
+
+.t1 { color: #2d8a2d; }
+.t2 { color: #c8a020; }
+.t3 { color: #c85020; }
+.t4 { color: #c02020; }
+.t5 { color: #8020c0; }
+
+.tier-name {
+font-family: var(–display);
+font-size: 20px;
+letter-spacing: 2px;
+color: var(–white);
+}
+
+.tier-examples {
+font-size: 11px;
+color: var(–muted);
+margin-top: 2px;
+letter-spacing: 1px;
+}
+
+.tier-police {
+font-size: 18px;
+letter-spacing: 1px;
+color: var(–muted);
+}
+
+.tier-reward {
+font-family: var(–display);
+font-size: 18px;
+letter-spacing: 1px;
+color: var(–gold);
+text-align: right;
+}
+
+/* ─── MINIGAME SHOWCASE ─────────────────────────────────────── */
+.mg-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 1px;
+background: var(–border);
+border: 1px solid var(–border);
+margin-top: 40px;
+}
+
+.mg-card {
+background: var(–deep);
+padding: 28px;
+position: relative;
+overflow: hidden;
+}
+
+.mg-card::after {
+content: attr(data-key);
+position: absolute;
+bottom: 16px;
+right: 20px;
+font-family: var(–display);
+font-size: 80px;
+color: rgba(255,255,255,0.02);
+line-height: 1;
+pointer-events: none;
+}
+
+.mg-name {
+font-family: var(–display);
+font-size: 28px;
+letter-spacing: 3px;
+color: var(–gold);
+margin-bottom: 6px;
+}
+
+.mg-mechanic {
+font-size: 11px;
+letter-spacing: 3px;
+color: var(–muted);
+text-transform: uppercase;
+margin-bottom: 12px;
+}
+
+.mg-desc {
+font-size: 13px;
+color: var(–muted);
+line-height: 1.7;
+}
+
+/* ─── FACTION SECTION ───────────────────────────────────────── */
+.faction-grid {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 1px;
+background: var(–border);
+border: 1px solid var(–border);
+margin-top: 40px;
+}
+
+.faction-card {
+background: var(–deep);
+padding: 24px;
+border-left: 3px solid var(–border);
+transition: all 0.2s;
+}
+
+.faction-card:hover { background: var(–surface); }
+
+.faction-dot-row {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-bottom: 10px;
+}
+
+.fdot {
+width: 12px;
+height: 12px;
+border-radius: 50%;
+}
+
+.faction-name-big {
+font-family: var(–display);
+font-size: 22px;
+letter-spacing: 2px;
+}
+
+.faction-territory {
+font-size: 10px;
+letter-spacing: 3px;
+color: var(–muted);
+margin-bottom: 12px;
+text-transform: uppercase;
+}
+
+.faction-perk-list {
+list-style: none;
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.faction-perk-list li {
+font-size: 11px;
+color: var(–muted);
+padding-left: 14px;
+position: relative;
+}
+
+.faction-perk-list li::before {
+content: ‘›’;
+position: absolute;
+left: 0;
+color: var(–gold-dim);
+}
+
+/* ─── TECH SPECS ────────────────────────────────────────────── */
+.specs-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 40px;
+margin-top: 40px;
+}
+
+.spec-group-title {
+font-size: 10px;
+letter-spacing: 5px;
+color: var(–gold);
+text-transform: uppercase;
+margin-bottom: 16px;
+padding-bottom: 8px;
+border-bottom: 1px solid var(–border);
+}
+
+.spec-list {
+list-style: none;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.spec-list li {
+display: flex;
+justify-content: space-between;
+align-items: baseline;
+gap: 10px;
+font-size: 12px;
+}
+
+.spec-key   { color: var(–muted); }
+.spec-val   { color: var(–white); text-align: right; }
+.spec-val.ok { color: #2d8a2d; }
+
+/* ─── WHAT YOU GET ──────────────────────────────────────────── */
+.deliverable-list {
+margin-top: 40px;
+display: flex;
+flex-direction: column;
+gap: 0;
+border: 1px solid var(–border);
+}
+
+.deliverable-row {
+display: flex;
+align-items: flex-start;
+gap: 20px;
+padding: 18px 24px;
+border-bottom: 1px solid var(–border);
+}
+
+.deliverable-row:last-child { border-bottom: none; }
+
+.deliverable-check {
+font-size: 16px;
+color: var(–gold);
+flex-shrink: 0;
+margin-top: 2px;
+}
+
+.deliverable-text strong {
+font-family: var(–display);
+font-size: 16px;
+letter-spacing: 2px;
+color: var(–white);
+display: block;
+margin-bottom: 2px;
+}
+
+.deliverable-text span {
+font-size: 12px;
+color: var(–muted);
+}
+
+/* ─── BOTTOM CTA ────────────────────────────────────────────── */
+.bottom-cta {
+background: var(–surface);
+border-top: 1px solid var(–border);
+border-bottom: 1px solid var(–border);
+text-align: center;
+padding: 80px 32px;
+position: relative;
+overflow: hidden;
+}
+
+.bottom-cta::before {
+content: ‘’;
+position: absolute;
+inset: 0;
+background: radial-gradient(ellipse 50% 70% at 50% 50%, rgba(200, 151, 26, 0.04) 0%, transparent 70%);
+}
+
+.bottom-cta .big-title {
+font-family: var(–display);
+font-size: clamp(40px, 8vw, 90px);
+letter-spacing: 6px;
+line-height: 0.95;
+margin-bottom: 24px;
+}
+
+.bottom-cta .big-title span { color: var(–gold); }
+
+.bottom-cta p {
+font-size: 13px;
+color: var(–muted);
+max-width: 480px;
+margin: 0 auto 32px;
+letter-spacing: 1px;
+}
+
+.cta-group {
+display: flex;
+gap: 12px;
+justify-content: center;
+flex-wrap: wrap;
+}
+
+.btn-primary {
+padding: 14px 44px;
+background: var(–gold);
+color: var(–void);
+font-family: var(–display);
+font-size: 22px;
+letter-spacing: 4px;
+text-decoration: none;
+cursor: pointer;
+transition: all 0.2s;
+border: none;
+}
+
+.btn-primary:hover {
+background: #e0aa20;
+transform: translateY(-2px);
+box-shadow: 0 8px 30px rgba(200, 151, 26, 0.3);
+}
+
+.btn-secondary {
+padding: 14px 32px;
+border: 1px solid var(–border);
+color: var(–muted);
+font-family: var(–mono);
+font-size: 12px;
+letter-spacing: 3px;
+text-decoration: none;
+cursor: pointer;
+transition: all 0.2s;
+background: transparent;
+text-transform: uppercase;
+}
+
+.btn-secondary:hover {
+border-color: var(–gold-dim);
+color: var(–gold);
+}
+
+/* ─── FOOTER ────────────────────────────────────────────────── */
+footer {
+text-align: center;
+padding: 32px;
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 2px;
+border-top: 1px solid var(–border);
+}
+
+/* ─── ANIMATIONS ────────────────────────────────────────────── */
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(20px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+0%, 100% { opacity: 0.4; transform: translateX(-50%) translateY(0); }
+50%       { opacity: 0.8; transform: translateX(-50%) translateY(-4px); }
+}
+
+/* Scroll reveal */
+.reveal {
+opacity: 0;
+transform: translateY(24px);
+transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.visible {
+opacity: 1;
+transform: none;
+}
+
+/* ─── RESPONSIVE ────────────────────────────────────────────── */
+@media (max-width: 660px) {
+.mg-grid, .faction-grid, .specs-grid { grid-template-columns: 1fr; }
+.tier-row { grid-template-columns: 40px 1fr; }
+.tier-police, .tier-reward { display: none; }
+.hero-price-row { flex-direction: column; gap: 8px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ HERO ═════ -->
+
+<div class="hero">
+  <div class="hero-eyebrow">FiveM Resource · ESX & QBCore</div>
+  <h1 class="hero-title">
+    CRIME<br>
+    <span>PROGRESSION</span><br>
+    SYSTEM
+  </h1>
+  <p class="hero-subtitle">
+    The last crime resource your server will ever need.
+    Skill-based gameplay, deep progression, faction politics — all in one.
+  </p>
+  <div class="hero-tags">
+    <span class="tag highlight">ESX Compatible</span>
+    <span class="tag highlight">QBCore Compatible</span>
+    <span class="tag">5 Crime Tiers</span>
+    <span class="tag">4 Minigames</span>
+    <span class="tag">Team Heists</span>
+    <span class="tag">Faction System</span>
+    <span class="tag">Persistent DB</span>
+    <span class="tag">Admin Tools</span>
+  </div>
+  <div class="hero-price-row">
+    <div class="price-tag">€69</div>
+    <div class="price-note">
+      One-time purchase<br>
+      Full source code included<br>
+      Drag &amp; drop install
+    </div>
+  </div>
+  <a href="#buy" class="cta-btn">GET THE RESOURCE</a>
+  <div class="scroll-hint">↓ SCROLL TO EXPLORE ↓</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════ FEATURES ════════ -->
+
+<section>
+  <div class="section-label reveal">What's inside</div>
+  <h2 class="section-title reveal">EVERYTHING.<br>OUT OF THE BOX.</h2>
+
+  <div class="feature-grid reveal">
+    <div class="feature-card">
+      <span class="feature-icon">📈</span>
+      <div class="feature-name">CRIME XP SYSTEM</div>
+      <p class="feature-desc">Four independent skill tracks — Hacking, Theft, Smuggling, Violence. Level up to unlock the next tier of crimes. Progress persists across restarts.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔐</span>
+      <div class="feature-name">4 MINIGAMES</div>
+      <p class="feature-desc">Hack, Lockpick, Safecrack and Hotwire. Fully interactive, browser-rendered minigames that feel distinct and skill-rewarding every time.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💰</span>
+      <div class="feature-name">RISK vs. REWARD</div>
+      <p class="feature-desc">Higher tier crimes = bigger payouts, but also larger police response. Bad reputation triggers extra wanted stars automatically.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">👥</span>
+      <div class="feature-name">TEAM HEISTS</div>
+      <p class="feature-desc">Multi-step heists that require a coordinated crew. Each step has its own objective and minigame. Rewards split evenly across all members.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🏴</span>
+      <div class="feature-name">FACTION SYSTEM</div>
+      <p class="feature-desc">Build (or destroy) reputation with 4 NPC factions. Unlock safehouses, missions and equipment. Fall too far and you'll get KOS'd on sight.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🌐</span>
+      <div class="feature-name">WORLD EVENTS</div>
+      <p class="feature-desc">Random NPC crime events spawn across the map. Players nearby get notified and can join for bonus XP and rewards. Never a dull moment.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">⚔️</span>
+      <div class="feature-name">FACTION WARS</div>
+      <p class="feature-desc">Automatic faction vs. faction events fire every 1–2 hours. Backing the winner earns rep. Backing the loser costs it.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🛠️</span>
+      <div class="feature-name">ADMIN TOOLKIT</div>
+      <p class="feature-desc">10+ admin commands to give XP, reset players, tune difficulty multipliers, force events, inspect any player's full progress and more.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🗂️</span>
+      <div class="feature-name">LEDGER UI</div>
+      <p class="feature-desc">An immersive vintage criminal dossier interface. Lined paper, ink aesthetics, faction standings, full crime tree — press F6 and it opens.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════ CRIME TIERS ═════ -->
+
+<section>
+  <div class="section-label reveal">Progression path</div>
+  <h2 class="section-title reveal">FIVE TIERS.<br>ONE CAREER.</h2>
+
+  <div class="tier-list reveal">
+    <div class="tier-row">
+      <div class="tier-num t1">1</div>
+      <div>
+        <div class="tier-name">STREET LEVEL</div>
+        <div class="tier-examples">Pickpocket · Shoplifting · Vandalism</div>
+      </div>
+      <div class="tier-police">★☆☆☆☆</div>
+      <div class="tier-reward">up to €400</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-num t2">2</div>
+      <div>
+        <div class="tier-name">MID-LEVEL OPS</div>
+        <div class="tier-examples">Car Theft · Drug Deal · ATM Hack</div>
+      </div>
+      <div class="tier-police">★★☆☆☆</div>
+      <div class="tier-reward">up to €3.000</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-num t3">3</div>
+      <div>
+        <div class="tier-name">HIGH RISK</div>
+        <div class="tier-examples">Warehouse Theft · Smuggling Run · Bank Hack</div>
+      </div>
+      <div class="tier-police">★★★☆☆</div>
+      <div class="tier-reward">up to €15.000</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-num t4">4</div>
+      <div>
+        <div class="tier-name">ELITE OPERATIONS</div>
+        <div class="tier-examples">Jewelry Heist · Fleeca Bank · Team Raids</div>
+      </div>
+      <div class="tier-police">★★★★☆</div>
+      <div class="tier-reward">up to €120.000</div>
+    </div>
+    <div class="tier-row">
+      <div class="tier-num t5">5</div>
+      <div>
+        <div class="tier-name">THE ENDGAME</div>
+        <div class="tier-examples">Pacific Standard · City-wide Lockdown</div>
+      </div>
+      <div class="tier-police">★★★★★</div>
+      <div class="tier-reward">up to €500.000</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════ MINIGAMES ═══════ -->
+
+<section>
+  <div class="section-label reveal">Skill-based gameplay</div>
+  <h2 class="section-title reveal">FOUR WAYS<br>TO GET CAUGHT.</h2>
+
+  <div class="mg-grid reveal">
+    <div class="mg-card" data-key="01">
+      <div class="mg-name">HACK</div>
+      <div class="mg-mechanic">Pattern Recognition · Speed</div>
+      <p class="mg-desc">A sequence of hex codes appears on screen. Find and click each one in the correct order before the timer hits zero. Sequences grow longer at higher tiers.</p>
+    </div>
+    <div class="mg-card" data-key="02">
+      <div class="mg-name">LOCKPICK</div>
+      <div class="mg-mechanic">Timing · Precision</div>
+      <p class="mg-desc">Hold SPACE to raise each pin. Release at exactly the right height to set it. Too high and it resets. Too low and the lock stays shut. Five pins, one shot.</p>
+    </div>
+    <div class="mg-card" data-key="03">
+      <div class="mg-name">SAFECRACK</div>
+      <div class="mg-mechanic">Spatial Awareness · Memory</div>
+      <p class="mg-desc">Drag the combination dial to hidden tumbler positions. Stop at each sweet spot and confirm with SPACE. The dial gives no hints — trust your instincts.</p>
+    </div>
+    <div class="mg-card" data-key="04">
+      <div class="mg-name">HOTWIRE</div>
+      <div class="mg-mechanic">Logic · Quick Matching</div>
+      <p class="mg-desc">Match colored wires on the left panel to their pair on the right. Pick wrong and you lose time. A wrong match on higher tiers triggers an instant police alert.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════ FACTIONS ════════ -->
+
+<section>
+  <div class="section-label reveal">Political layer</div>
+  <h2 class="section-title reveal">FOUR FACTIONS.<br>YOUR CHOICE.</h2>
+
+  <div class="faction-grid reveal">
+    <div class="faction-card" style="border-left-color:#c8c820">
+      <div class="faction-dot-row">
+        <div class="fdot" style="background:#c8c820"></div>
+        <div class="faction-name-big">LOS SANTOS VAGOS</div>
+      </div>
+      <div class="faction-territory">East LS · Violence Specialists</div>
+      <ul class="faction-perk-list">
+        <li>Discount on burner phones</li>
+        <li>Access to Vagos territory safehouses</li>
+        <li>Exclusive gang missions</li>
+        <li>Weapon stash at 400 rep</li>
+        <li>Lieutenant status at 600 rep</li>
+      </ul>
+    </div>
+    <div class="faction-card" style="border-left-color:#a020f0">
+      <div class="faction-dot-row">
+        <div class="fdot" style="background:#a020f0"></div>
+        <div class="faction-name-big">BALLAS</div>
+      </div>
+      <div class="faction-territory">Forum Drive · Smuggling Network</div>
+      <ul class="faction-perk-list">
+        <li>Access to Ballas drug pipeline</li>
+        <li>Protected territory movement</li>
+        <li>Exclusive smuggling routes</li>
+        <li>Black market vehicle access</li>
+        <li>Shot Caller rank at 600 rep</li>
+      </ul>
+    </div>
+    <div class="faction-card" style="border-left-color:#505050">
+      <div class="faction-dot-row">
+        <div class="fdot" style="background:#606060"></div>
+        <div class="faction-name-big">THE LOST MC</div>
+      </div>
+      <div class="faction-territory">Blaine County · Theft Operations</div>
+      <ul class="faction-perk-list">
+        <li>MC escort service (protection)</li>
+        <li>Access to chopshop network</li>
+        <li>Bike customization discounts</li>
+        <li>Enforcer rank – lead MC runs</li>
+        <li>Full patch member at 800 rep</li>
+      </ul>
+    </div>
+    <div class="faction-card" style="border-left-color:#206420">
+      <div class="faction-dot-row">
+        <div class="fdot" style="background:#206420"></div>
+        <div class="faction-name-big">MERRYWEATHER</div>
+      </div>
+      <div class="faction-territory">Port of LS · Hacking Contracts</div>
+      <ul class="faction-perk-list">
+        <li>Access to secure comms channel</li>
+        <li>High-pay security contracts</li>
+        <li>Military-grade equipment</li>
+        <li>Contractor status at 600 rep</li>
+        <li>Active bounty if rep drops below –100</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════ TECH SPECS ══════ -->
+
+<section>
+  <div class="section-label reveal">Technical details</div>
+  <h2 class="section-title reveal">BUILT CLEAN.<br>RUNS FAST.</h2>
+
+  <div class="specs-grid reveal">
+    <div>
+      <div class="spec-group-title">Compatibility</div>
+      <ul class="spec-list">
+        <li><span class="spec-key">ESX Framework</span><span class="spec-val ok">✓ Supported</span></li>
+        <li><span class="spec-key">QBCore Framework</span><span class="spec-val ok">✓ Supported</span></li>
+        <li><span class="spec-key">Standalone</span><span class="spec-val ok">✓ Supported</span></li>
+        <li><span class="spec-key">FiveM Game Build</span><span class="spec-val">2944+</span></li>
+        <li><span class="spec-key">Lua Version</span><span class="spec-val">5.4</span></li>
+        <li><span class="spec-key">oxmysql</span><span class="spec-val">Required</span></li>
+        <li><span class="spec-key">ps-dispatch</span><span class="spec-val">Optional</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="spec-group-title">Content</div>
+      <ul class="spec-list">
+        <li><span class="spec-key">Crime definitions</span><span class="spec-val">10 unique crimes</span></li>
+        <li><span class="spec-key">Crime tiers</span><span class="spec-val">5</span></li>
+        <li><span class="spec-key">XP categories</span><span class="spec-val">4</span></li>
+        <li><span class="spec-key">Minigames</span><span class="spec-val">4</span></li>
+        <li><span class="spec-key">NPC factions</span><span class="spec-val">4</span></li>
+        <li><span class="spec-key">World event types</span><span class="spec-val">4</span></li>
+        <li><span class="spec-key">Admin commands</span><span class="spec-val">10+</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="spec-group-title">Architecture</div>
+      <ul class="spec-list">
+        <li><span class="spec-key">Database</span><span class="spec-val">4 persistent tables</span></li>
+        <li><span class="spec-key">Auto-save</span><span class="spec-val">Every 5 minutes</span></li>
+        <li><span class="spec-key">UI</span><span class="spec-val">NUI / HTML+CSS+JS</span></li>
+        <li><span class="spec-key">Locales</span><span class="spec-val">EN + NL</span></li>
+        <li><span class="spec-key">Source files</span><span class="spec-val">23 total</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="spec-group-title">Installation</div>
+      <ul class="spec-list">
+        <li><span class="spec-key">Setup time</span><span class="spec-val">~5 minutes</span></li>
+        <li><span class="spec-key">DB migration</span><span class="spec-val">Automatic</span></li>
+        <li><span class="spec-key">Config file</span><span class="spec-val">1 central file</span></li>
+        <li><span class="spec-key">Framework detect</span><span class="spec-val">Automatic</span></li>
+        <li><span class="spec-key">Documentation</span><span class="spec-val">Full README</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════ DELIVERABLES ════ -->
+
+<section id="buy">
+  <div class="section-label reveal">Your purchase includes</div>
+  <h2 class="section-title reveal">WHAT YOU<br>RECEIVE.</h2>
+
+  <div class="deliverable-list reveal">
+    <div class="deliverable-row">
+      <div class="deliverable-check">◆</div>
+      <div class="deliverable-text">
+        <strong>Full Source Code</strong>
+        <span>23 clean, commented files. No obfuscation. Fully readable and modifiable to your needs.</span>
+      </div>
+    </div>
+    <div class="deliverable-row">
+      <div class="deliverable-check">◆</div>
+      <div class="deliverable-text">
+        <strong>4 Interactive Minigames</strong>
+        <span>Hack, Lockpick, Safecrack and Hotwire — all built in HTML/JS, no external dependencies.</span>
+      </div>
+    </div>
+    <div class="deliverable-row">
+      <div class="deliverable-check">◆</div>
+      <div class="deliverable-text">
+        <strong>Noir Ledger Dashboard UI</strong>
+        <span>An immersive, on-brand criminal dossier interface. Press F6 ingame to open it.</span>
+      </div>
+    </div>
+    <div class="deliverable-row">
+      <div class="deliverable-check">◆</div>
+      <div class="deliverable-text">
+        <strong>Complete Admin Suite</strong>
+        <span>Give XP, reset players, tune difficulty, force events, inspect any player — all from console or in-game.</span>
+      </div>
+    </div>
+    <div class="deliverable-row">
+      <div class="deliverable-check">◆</div>
+      <div class="deliverable-text">
+        <strong>Full README Documentation</strong>
+        <span>Installation guide, architecture overview, how to add custom crimes, full command reference.</span>
+      </div>
+    </div>
+    <div class="deliverable-row">
+      <div class="deliverable-check">◆</div>
+      <div class="deliverable-text">
+        <strong>EN + NL Localization</strong>
+        <span>English and Dutch locale files included. Easy to extend with additional languages.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════ BOTTOM CTA ══════ -->
+
+<div class="bottom-cta">
+  <h2 class="big-title">YOUR SERVER<br>DESERVES<br><span>BETTER CRIME.</span></h2>
+  <p>One purchase. Full source. Infinite possibilities. Drop it in and run it tonight.</p>
+  <div class="cta-group">
+    <a href="#" class="btn-primary">BUY NOW — €69</a>
+    <a href="#" class="btn-secondary">View Documentation</a>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ FOOTER ══════════ -->
+
+<footer>
+  CRIME PROGRESSION SYSTEM · FIVEM RESOURCE · ESX &amp; QBCORE · ONE-TIME PURCHASE
+</footer>
+
+<!-- ─── SCROLL REVEAL ───────────────────────────────────────── -->
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
